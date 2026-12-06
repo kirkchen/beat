@@ -178,12 +178,25 @@ export function frontMatter(text) {
 
 // ---------- schemas ----------
 
-const PHASES = ['new', 'proposal', 'gherkin', 'design', 'tasks', 'implement', 'verify', 'sync', 'archive'];
-const STATUSES = ['pending', 'done', 'skipped'];
-const PRESETS = ['full', 'standard', 'minimal', 'technical', 'custom'];
-const SEVERITIES = ['CRITICAL', 'WARNING', 'SUGGESTION'];
-const DIMENSIONS = ['1A', '1B', '1C', '2', '3', '4', '5A', '5B', '5C'];
-const NODE_TYPES = ['research', 'prototype', 'decision', 'change'];
+export const PHASES = ['new', 'proposal', 'gherkin', 'design', 'tasks', 'implement', 'verify', 'sync', 'archive'];
+export const STATUSES = ['pending', 'done', 'skipped'];
+export const PRESETS = ['full', 'standard', 'minimal', 'technical', 'custom'];
+export const SEVERITIES = ['CRITICAL', 'WARNING', 'SUGGESTION'];
+export const DIMENSIONS = ['1A', '1B', '1C', '2', '3', '4', '5A', '5B', '5C'];
+export const NODE_TYPES = ['research', 'prototype', 'decision', 'change'];
+// Allowed keys per document. tests/repo/schema-drift.mjs compares these and the
+// enums above with the tables in references/*.md, so a schema change that
+// touches only one side fails CI.
+export const KEYS = {
+  status: ['name', 'created', 'phase', 'preset', 'preset_upgrade', 'route', 'issue', 'source', 'verification', 'pipeline'],
+  presetUpgrade: ['from', 'by', 'date', 'reason'],
+  verification: ['status', 'critical', 'warning', 'date', 'sha', 'mode', 'round'],
+  config: ['language', 'context', 'testing', 'prototype', 'preset_upgrade', 'sensitive', 'lint', 'rules'],
+  route: ['name', 'created', 'nodes'],
+  node: ['type', 'title', 'blocked_by', 'change', 'result', 'question', 'issue'],
+  verify: ['change', 'date', 'sha', 'mode', 'round', 'base', 'findings'],
+  finding: ['id', 'severity', 'dimension', 'scenario', 'file', 'fix', 'status', 'reach'],
+};
 const KEBAB = /^[a-z0-9]+(?:[-.][a-z0-9]+)*$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -194,7 +207,7 @@ function checkKeys(obj, allowed, where, errors) {
 export function validateStatus(doc, { file, projectRoot }) {
   const errors = [], warnings = [];
   const where = file;
-  checkKeys(doc, ['name', 'created', 'phase', 'preset', 'preset_upgrade', 'route', 'issue', 'source', 'verification', 'pipeline'], where, errors);
+  checkKeys(doc, KEYS.status, where, errors);
   if (typeof doc.name !== 'string' || !KEBAB.test(doc.name)) errors.push(`${where}: name must be kebab-case`);
   if (typeof doc.created !== 'string' || !DATE.test(doc.created)) errors.push(`${where}: created must be YYYY-MM-DD`);
   if (!PHASES.includes(doc.phase)) errors.push(`${where}: phase must be one of ${PHASES.join(', ')}`);
@@ -205,7 +218,7 @@ export function validateStatus(doc, { file, projectRoot }) {
     const u = doc.preset_upgrade;
     if (typeof u !== 'object' || u === null) errors.push(`${where}: preset_upgrade must be an inline flow map`);
     else {
-      checkKeys(u, ['from', 'by', 'date', 'reason'], `${where} preset_upgrade`, errors);
+      checkKeys(u, KEYS.presetUpgrade, `${where} preset_upgrade`, errors);
       if (!PRESETS.includes(u.from)) errors.push(`${where}: preset_upgrade.from must be a preset`);
       if (!DATE.test(String(u.date))) errors.push(`${where}: preset_upgrade.date must be YYYY-MM-DD`);
       if (!u.reason) errors.push(`${where}: preset_upgrade.reason is required`);
@@ -234,7 +247,7 @@ export function validateStatus(doc, { file, projectRoot }) {
     const v = doc.verification;
     if (typeof v !== 'object' || v === null) errors.push(`${where}: verification must be an inline flow map`);
     else {
-      checkKeys(v, ['status', 'critical', 'warning', 'date', 'sha', 'mode', 'round'], `${where} verification`, errors);
+      checkKeys(v, KEYS.verification, `${where} verification`, errors);
       if (v.round !== undefined && (typeof v.round !== 'number' || v.round < 1)) errors.push(`${where}: verification.round must be a positive number`);
       if (!['passed', 'issues-found'].includes(v.status)) errors.push(`${where}: verification.status must be passed or issues-found`);
       if (typeof v.critical !== 'number') errors.push(`${where}: verification.critical must be a number`);
@@ -320,7 +333,7 @@ function isAncestor(projectRoot, sha) {
 
 export function validateConfig(doc, { file }) {
   const errors = [], warnings = [];
-  checkKeys(doc, ['language', 'context', 'testing', 'prototype', 'preset_upgrade', 'sensitive', 'lint', 'rules'], file, errors);
+  checkKeys(doc, KEYS.config, file, errors);
   if (doc.context !== undefined && String(doc.context).length > 50 * 1024) errors.push(`${file}: context exceeds 50KB`);
   else if (doc.context !== undefined && String(doc.context).length > 2 * 1024) warnings.push(`${file}: context exceeds the 2KB soft limit`);
   if (doc.testing) checkKeys(doc.testing, ['required', 'behavior', 'e2e', 'framework'], `${file} testing`, errors);
@@ -346,7 +359,7 @@ export function validateHandoff(text, { file }) {
   for (const line of m[1].split('\n')) for (const kv of line.matchAll(/(^|\s)([a-z-]+):\s*(\S[^\n]*?)(?=\s{2,}[a-z-]+:|$)/g)) keys[kv[2]] = kv[3].trim();
   for (const k of ['change', 'phase', 'commit', 'branch', 'dirty', 'next', 'blocked-on']) if (!(k in keys)) errors.push(`${file}: handoff block missing "${k}"`);
   if (keys.dirty && !['yes', 'no'].includes(keys.dirty)) errors.push(`${file}: dirty must be yes or no`);
-  if (keys.next && (keys.next.includes('\n') || /\bor\b/.test(keys.next))) errors.push(`${file}: next must be exactly one command`);
+  if (keys.next && (keys.next.includes('\n') || /\sor\s/.test(keys.next))) errors.push(`${file}: next must be exactly one command`);
   if (keys.commit && !/^[0-9a-f]{7,40}$/.test(keys.commit)) errors.push(`${file}: commit must be a git sha`);
   for (const k of ['critical', 'warning']) if (keys.findings && !new RegExp(`${k}=\\d+`).test(keys.findings)) errors.push(`${file}: findings must carry ${k}=<n>`);
   for (const k of ['decision', 'sensitive', 'diverging']) if (keys.change && keys.change !== 'none' && !(k in keys)) errors.push(`${file}: handoff block missing "${k}" (required whenever there is a change)`);
@@ -452,7 +465,7 @@ export function preArchive(projectRoot, change) {
 export function validateRoute(doc, { file, projectRoot }) {
   const errors = [], warnings = [];
   const where = file;
-  checkKeys(doc, ['name', 'created', 'nodes'], where, errors);
+  checkKeys(doc, KEYS.route, where, errors);
   if (typeof doc.name !== 'string' || !KEBAB.test(doc.name)) errors.push(`${where}: name must be kebab-case`);
   if (file && doc.name && basename(dirname(file)) !== doc.name && basename(dirname(file)) !== '') {
     const dir = basename(dirname(file));
@@ -466,7 +479,7 @@ export function validateRoute(doc, { file, projectRoot }) {
     const n = nodes[id] ?? {};
     const w = `${where} nodes.${id}`;
     if (!KEBAB.test(id)) errors.push(`${w}: node id must be kebab-case`);
-    checkKeys(n, ['type', 'title', 'blocked_by', 'change', 'result', 'question', 'issue'], w, errors);
+    checkKeys(n, KEYS.node, w, errors);
     if (n.issue !== undefined && typeof n.issue !== 'string') errors.push(`${w}: issue must be a string like "#12" or "PROJ-1"`);
     if (!NODE_TYPES.includes(n.type)) errors.push(`${w}: type must be one of ${NODE_TYPES.join(', ')}`);
     if (!n.title) errors.push(`${w}: title is required`);
@@ -507,7 +520,7 @@ export function validateRoute(doc, { file, projectRoot }) {
 export function validateVerify(doc, { file }) {
   const errors = [], warnings = [];
   const where = file;
-  checkKeys(doc, ['change', 'date', 'sha', 'mode', 'round', 'base', 'findings'], where, errors);
+  checkKeys(doc, KEYS.verify, where, errors);
   if (doc.round !== undefined && (typeof doc.round !== 'number' || doc.round < 1)) errors.push(`${where}: round must be a positive number`);
   if (!doc.change) errors.push(`${where}: change is required`);
   if (!DATE.test(String(doc.date))) errors.push(`${where}: date must be YYYY-MM-DD`);
@@ -519,7 +532,7 @@ export function validateVerify(doc, { file }) {
   doc.findings.forEach((f, i) => {
     const w = `${where} findings[${i}]`;
     if (typeof f !== 'object' || f === null) { errors.push(`${w}: must be an inline flow map`); return; }
-    checkKeys(f, ['id', 'severity', 'dimension', 'scenario', 'file', 'fix', 'status', 'reach'], w, errors);
+    checkKeys(f, KEYS.finding, w, errors);
     if (f.reach !== undefined && !['reachable', 'speculative'].includes(f.reach)) errors.push(`${w}: reach must be reachable or speculative`);
     if (f.reach === 'speculative' && f.severity !== 'SUGGESTION') errors.push(`${w}: speculative findings are capped at SUGGESTION`);
     if (!/^F\d+$/.test(String(f.id))) errors.push(`${w}: id must look like F1`);
