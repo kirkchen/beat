@@ -25,7 +25,7 @@ When the dispatcher assigns one of these standard roles, use the corresponding c
 - Are `@e2e` scenarios mapped to e2e test tasks (not just unit tests)?
 - Are `@behavior` scenarios mapped to behavior test tasks with annotation setup?
 - Are there proposal risk points without corresponding test coverage?
-- Is there a task for running the full test suite after implementation?
+- Does any task run the full test suite? It belongs at change wrap-up (`/beat:verify`) and CI, not inside a task — flag it unless the task changes test infrastructure.
 
 **Integration**:
 - Are integration boundaries between components explicitly identified in tasks?
