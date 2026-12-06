@@ -134,7 +134,7 @@ for (const [en, zh] of [['README.md', 'README.zh-TW.md'], ['docs/DESIGN_PRINCIPL
 {
   const PREFIX = /^(?:skills|references|scripts|tests|docs|hooks|plugins|assets|\.claude-plugin|\.codex-plugin|\.agents|\.github)\//;
   const TARGET_PROJECT = /^docs\/(?:adr|agents|incidents)(?:\/|$)/; // paths Beat writes in a user's project, not here
-  const gitignored = p => { try { execFileSync('git', ['check-ignore', '-q', p], { cwd: ROOT }); return true; } catch { return false; } };
+  const gitignored = p => { try { execFileSync('git', ['check-ignore', '-q', p], { cwd: ROOT, stdio: 'ignore' }); return true; } catch { return false; } };
   for (const doc of ['CLAUDE.md', 'README.md', 'docs/DESIGN_PRINCIPLES.md', 'docs/INSTALL-CODEX.md']) {
     if (!has(doc)) continue;
     const seen = new Set();
@@ -145,6 +145,15 @@ for (const [en, zh] of [['README.md', 'README.zh-TW.md'], ['docs/DESIGN_PRINCIPL
       p = p.replace(/\/$/, '');
       if (!has(p) && !gitignored(p)) err('doc-paths', `${doc} names \`${m[1]}\`, which does not exist`);
     }
+  }
+}
+
+// ---- docs: relative markdown links resolve -----------------------------------
+for (const doc of ['CLAUDE.md', 'README.md', 'README.zh-TW.md', 'docs/DESIGN_PRINCIPLES.md', 'docs/DESIGN_PRINCIPLES.zh-TW.md', 'docs/INSTALL-CODEX.md']) {
+  if (!has(doc)) continue;
+  for (const m of read(doc).matchAll(/\]\(([^)\s#]+)(?:#[^)]*)?\)/g)) {
+    if (/^[a-z]+:/.test(m[1])) continue;
+    if (!has(join(dirname(doc), m[1]))) err('doc-links', `${doc} links to ${m[1]}, which does not exist`);
   }
 }
 
