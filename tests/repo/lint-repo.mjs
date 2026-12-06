@@ -116,6 +116,20 @@ const ROOT_ONLY = ['tool-mapping.md', 'codex-agents-snippet.md'];
   }
 }
 
+// ---- caller-agnostic: the handoff block is the whole output contract ---------
+// Beat knows no particular caller. In the ablation eval, 4 of 9 agents asked for
+// an orchestrator-specific output line added it to skills and references.
+{
+  const CALLER = /\brhythm\b|\b[A-Z]+_STAGE_(?:DONE|RESULT)\b/i;
+  const files = [
+    ...skills.flatMap(s => ls(`skills/${s}`).filter(f => f.endsWith('.md')).map(f => `skills/${s}/${f}`)),
+    ...ls('references').map(f => `references/${f}`), ...ls('scripts').map(f => `scripts/${f}`), 'hooks/session-start',
+  ];
+  for (const f of files) {
+    read(f).split('\n').forEach((l, i) => { if (CALLER.test(l)) err('caller-agnostic', `${f}:${i + 1} names a specific caller or a caller-specific output line; put what the caller needs in the Beat Handoff block instead`); });
+  }
+}
+
 // ---- translations: same heading skeleton ---------------------------------
 function skeleton(p) {
   let fence = false; const out = [];
