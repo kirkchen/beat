@@ -279,7 +279,7 @@ Beat 持有狀態（`status.yaml`、route、`verify.md`）和階段順序。另�
 
 ### 無人值守模式
 
-沒有人盯著的呼叫端（script、CI job、orchestrator）執行某個階段時，加上 `--unattended`（`/beat:apply <name> --unattended`），skill 就改照 `references/unattended-mode.md` 走：每個問題取預設值（記在 `decisions/assumed.md`）；呼叫端明講的值不會被換掉；符合 ADR 門檻、`config.yaml` `sensitive` 情境，或落在 brief 清單（改變行為、介面或 schema，或拿掉一項檢查）的決定，會寫成十行的 brief（`references/decision-brief.md`），該次執行以 `blocked-on: decision` 停下；handoff 區塊帶 `blocked-on` / `decision` / `sensitive` / `diverging`，由呼叫端決定繼續、停下等人，或再跑一輪。這個區塊就是全部的契約，Beat 不知道是誰呼叫它。Archive 會 push 並開一個 ready 的 PR，內含「決定與影響」小節。人出現在 explore、PR，以及執行因 brief 停下的地方。`references/unattended-mode.md` 與 `references/handoff-report.md` 是依據；`docs/proposals/unattended-change-flow.md` 是原始設計，裡面仍描述 0.10.0 已移除的 nonce 與 stage-result 行。
+沒有人盯著的呼叫端（script、CI job、orchestrator）執行某個階段時，加上 `--unattended`（`/beat:apply <name> --unattended`），skill 就改照 `references/unattended-mode.md` 走：每個問題取預設值（記在 `decisions/assumed.md`）；呼叫端明講的值不會被換掉；符合 ADR 門檻、`config.yaml` `sensitive` 情境，或落在 brief 清單（改變行為、介面或 schema，或拿掉一項檢查）的決定，會寫成十行的 brief（`references/decision-brief.md`），該次執行以 `blocked-on: decision` 停下；handoff 區塊帶 `blocked-on` / `decision` / `sensitive` / `diverging`，由呼叫端決定繼續、停下等人，或再跑一輪。這個區塊就是全部的契約，Beat 不知道是誰呼叫它。Archive 會 push 並開一個 ready 的 PR，內含「決定與影響」小節。人出現在 explore、PR，以及執行因 brief 停下的地方。`references/unattended-mode.md` 與 `references/handoff-report.md` 是依據。
 
 ## 設計原則
 
