@@ -17,3 +17,7 @@ sensitive:
     - 改到費用計算
   paths:
     - packages/domain/src/schema.ts
+
+ui:
+  design_system: packages/ui/tokens.css
+  screenshots: ci-artifact:ui-screenshots

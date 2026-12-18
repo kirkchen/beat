@@ -40,7 +40,9 @@ for expect in \
   'preset_upgrade.files must be a number' \
   'lint: unknown field "colour"' \
   'sensitive: unknown field "colour"' \
-  'sensitive.situations must be a list of strings'; do
+  'sensitive.situations must be a list of strings' \
+  'ui: unknown field "colour"' \
+  'ui.screenshots must be a string'; do
   if echo "$out" | grep -qF -- "$expect"; then echo "PASS expects: $expect"; else echo "FAIL missing: $expect"; fail=1; fi
 done
 

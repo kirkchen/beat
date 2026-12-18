@@ -13,6 +13,7 @@ Beat writes into a project at fixed places so that other tools (mattpocock/skill
 | `docs/adr/NNNN-slug.md` | Layer 2 decisions (ADRs) | Skills at the ADR trigger points | Lazy | `references/adr-format.md` |
 | `beat/config.yaml` | Project config | `/beat:setup` | Optional | `references/config-schema.md` |
 | `beat/ARCHITECTURE.md` + module `README.md` | Layer 3 architecture hub and module spokes | `/beat:apply`, `/beat:design`, `/beat:distill` | Lazy | `references/architecture-format.md` |
+| `docs/prototypes/YYYY-MM-DD-<slug>/` | UI proposals: reference screenshots, variant mockups, state matrix, the `Approved:` line | `/beat:explore`, committed by `/beat:to-issue` or `/beat:design` | Lazy (a record once approved) | `references/ui-proposal.md` |
 | `beat/changes/`, `beat/routes/`, `beat/features/` | Change containers, routes, living features | The pipeline skills | Created as the pipeline needs them | `references/status-schema.md`, `references/route-schema.md` |
 
 ## Agent docs block
@@ -32,7 +33,7 @@ The pointer block goes in `CLAUDE.md` or `AGENTS.md`:
 Records are files that describe what was true at a point in time. Migrations and path rewrites never touch them:
 
 - paths under `beat/changes/archive/`
-- paths under `docs/incidents/`, `docs/proposals/`, `docs/research/`, `docs/migrations/`
+- paths under `docs/incidents/`, `docs/proposals/`, `docs/research/`, `docs/prototypes/`, `docs/migrations/`
 - the file `CHANGELOG.md`
 - any file whose basename starts with a date, matching `^\d{4}-\d{2}-\d{2}-`
 

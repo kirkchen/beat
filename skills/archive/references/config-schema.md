@@ -21,6 +21,10 @@ prototype:                           # optional, map
   surface: storybook                 # optional, string — where prototypes are built (storybook, cli, html, ...)
   command: pnpm storybook            # optional, string — how to run the surface for a human to look at
 
+ui:                                  # optional, map — read by the UI proposal steps (references/ui-proposal.md)
+  design_system: packages/ui/tokens.css  # optional, string — where the design tokens and component classes are (paths, or a Storybook URL)
+  screenshots: ci-artifact:ui-screenshots  # optional, string — where screenshots of the build are kept: a repo path or "ci-artifact:<name>"
+
 preset_upgrade:                      # optional, map — thresholds that turn a minimal/technical change into standard
   files: 3                           # optional, integer (default 3) — source files touched, tests excluded
   lines: 200                         # optional, integer (default 200) — net lines added, tests excluded
@@ -86,6 +90,14 @@ Skills that consume `testing`:
 ### `prototype`
 
 Tells `/beat:explore` where a prototype node is built when exploration ends in `blocked` with a node of `type: prototype` (see `references/route-schema.md`). `surface` names the medium — `storybook` for UI states, `cli` for command-line behaviour, `html` for a single throwaway page. `command` is what a human runs to look at it. When absent, explore falls back to `mattpocock-skills:prototype` if installed, otherwise asks the user where the prototype should live.
+
+### `ui`
+
+Read by the steps in `references/ui-proposal.md`. Both keys are optional.
+
+**`ui.design_system`**: where the project's design tokens and component classes live, as one or more paths, or the URL of a Storybook the agent can read. `/beat:explore` builds UI proposal mockups from it, so they render the way the product would. When absent, explore finds them in the codebase and names the paths it used in the proposal.
+
+**`ui.screenshots`**: where screenshots of the implemented screens are kept. A repository path (`docs/screenshots/`), or `ci-artifact:<name>` when the project's CI uploads them as an artifact. `/beat:plan` writes a task that produces them there, `/beat:verify` (Dimension 6) reads them, `/beat:archive` links them in the PR body. When absent, they go under `beat/changes/<name>/screenshots/` and travel with the change into the archive.
 
 ### `preset_upgrade`
 

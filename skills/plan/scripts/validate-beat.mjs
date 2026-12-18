@@ -182,7 +182,7 @@ const PHASES = ['new', 'proposal', 'gherkin', 'design', 'tasks', 'implement', 'v
 const STATUSES = ['pending', 'done', 'skipped'];
 const PRESETS = ['full', 'standard', 'minimal', 'technical', 'custom'];
 const SEVERITIES = ['CRITICAL', 'WARNING', 'SUGGESTION'];
-const DIMENSIONS = ['1A', '1B', '1C', '2', '3', '4', '5A', '5B', '5C'];
+const DIMENSIONS = ['1A', '1B', '1C', '2', '3', '4', '5A', '5B', '5C', '6'];
 const NODE_TYPES = ['research', 'prototype', 'decision', 'change'];
 const KEBAB = /^[a-z0-9]+(?:[-.][a-z0-9]+)*$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -320,11 +320,15 @@ function isAncestor(projectRoot, sha) {
 
 export function validateConfig(doc, { file }) {
   const errors = [], warnings = [];
-  checkKeys(doc, ['language', 'context', 'testing', 'prototype', 'preset_upgrade', 'sensitive', 'lint', 'rules'], file, errors);
+  checkKeys(doc, ['language', 'context', 'testing', 'prototype', 'ui', 'preset_upgrade', 'sensitive', 'lint', 'rules'], file, errors);
   if (doc.context !== undefined && String(doc.context).length > 50 * 1024) errors.push(`${file}: context exceeds 50KB`);
   else if (doc.context !== undefined && String(doc.context).length > 2 * 1024) warnings.push(`${file}: context exceeds the 2KB soft limit`);
   if (doc.testing) checkKeys(doc.testing, ['required', 'behavior', 'e2e', 'framework'], `${file} testing`, errors);
   if (doc.prototype) checkKeys(doc.prototype, ['surface', 'command'], `${file} prototype`, errors);
+  if (doc.ui) {
+    checkKeys(doc.ui, ['design_system', 'screenshots'], `${file} ui`, errors);
+    for (const k of ['design_system', 'screenshots']) if (doc.ui[k] !== undefined && typeof doc.ui[k] !== 'string') errors.push(`${file}: ui.${k} must be a string`);
+  }
   if (doc.preset_upgrade) {
     checkKeys(doc.preset_upgrade, ['files', 'lines', 'modules'], `${file} preset_upgrade`, errors);
     for (const k of ['files', 'lines', 'modules']) if (doc.preset_upgrade[k] !== undefined && typeof doc.preset_upgrade[k] !== 'number') errors.push(`${file}: preset_upgrade.${k} must be a number`);
@@ -400,7 +404,7 @@ export function stalePaths(projectRoot, change) {
 
 // Records describe what was true at a point in time and may keep old paths
 // forever (references/project-layout.md "Records").
-const RECORD_DIRS = ['beat/changes/archive/', 'docs/incidents/', 'docs/proposals/', 'docs/research/', 'docs/migrations/'];
+const RECORD_DIRS = ['beat/changes/archive/', 'docs/incidents/', 'docs/proposals/', 'docs/research/', 'docs/prototypes/', 'docs/migrations/'];
 function isRecord(path) {
   return RECORD_DIRS.some(d => path.startsWith(d)) || path === 'CHANGELOG.md' || /^\d{4}-\d{2}-\d{2}-/.test(basename(path));
 }
