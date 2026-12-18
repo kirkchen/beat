@@ -3,7 +3,7 @@ name: verify
 description: Use when validating implementation against spec artifacts before archive — not for design, planning, or implementation
 ---
 
-Verify implementation against change artifacts across five dimensions. Uses independent subagents to eliminate context bias. Writes findings to `verify.md` so `/beat:apply fix-from-verify` can act on them without a human relaying them.
+Verify implementation against change artifacts across six dimensions (the sixth, UI fidelity, only for a change with a `## Screen structure` section). Uses independent subagents to eliminate context bias. Writes findings to `verify.md` so `/beat:apply fix-from-verify` can act on them without a human relaying them.
 
 <decision_boundary>
 
@@ -164,6 +164,7 @@ digraph verify {
    - Modified files list from `gherkin.modified` with their `.feature.orig` backup paths (if any)
    - Run mode; for incremental: `base`, the diff stat, the related scenarios/goals/decisions, and the previous dimension 1-3 and 5 findings with `status: open` or `fixed` (apply's `fixed` is a claim to confirm)
    - The lint output from step 2b
+   - For a UI change (`design.md` has `## Screen structure`): the paths of the approved mockup screenshots from the UI proposal the section links, and the paths of the build screenshots from `config.yaml` `ui.screenshots` (default `beat/changes/<name>/screenshots/`). When `ui.screenshots` is `ci-artifact:<name>`, download that artifact for HEAD with the CI's CLI into a temporary directory and pass that path; when it cannot be fetched, say so to the subagent so Dimension 6 records the screenshots as missing
    - Do NOT pass conversation history or session context.
 
    **Agent B — Code quality review** (subagent_type: `general-purpose`):
@@ -180,7 +181,7 @@ digraph verify {
 
    **Standard strength** (`preset` full/standard/custom/absent): launch A and B simultaneously in a single message with two Agent tool calls.
 
-   **Minimal strength** (`preset` minimal/technical): launch ONE agent (subagent_type: `general-purpose`) whose prompt is both files concatenated, with the inputs of both. It reports dimensions 1-5 in one report. Still a fresh context, still no conversation history.
+   **Minimal strength** (`preset` minimal/technical): launch ONE agent (subagent_type: `general-purpose`) whose prompt is both files concatenated, with the inputs of both. It reports dimensions 1-6 in one report. Still a fresh context, still no conversation history.
 
    **Fallback**: If one agent fails, proceed with the other's findings. If all fail, report failure — do NOT self-verify.
 
@@ -197,6 +198,7 @@ digraph verify {
    - Dimensions 1-3 from verification subagent (spec alignment)
    - Dimension 4 from code-reviewer (code quality)
    - Dimension 5 from verification subagent (living docs sync — Layer 1/2/3, advisory only; paths in `references/project-layout.md`)
+   - Dimension 6 from verification subagent (UI fidelity — build screenshots beside the approved mockup; only for a UI change)
    - Step 4 test results (if available)
 
    On an incremental run, prefix the report with what was and was not re-read.
@@ -242,14 +244,16 @@ The one thing no rule below changes: **CRITICAL is never lowered, deferred or dr
 
 **Issue Classification**
 - CRITICAL: Must fix (missing scenario test [in coverage mode], inaccurate scenario [in accuracy mode], unimplemented goal, design violation, security vulnerability, failing automated test from step 4)
-- WARNING: Should fix (partial coverage, possible divergence, non-executable test, Gherkin quality issues, code quality concerns, living-doc drift — Layer 1/2/3 sync gaps)
+- WARNING: Should fix (partial coverage, possible divergence, non-executable test, Gherkin quality issues, code quality concerns, living-doc drift — Layer 1/2/3 sync gaps, a build screenshot that differs from the approved mockup or is missing)
 - SUGGESTION: Nice to fix (pattern inconsistency, minor improvement, missing test in distill mode, module without README)
 
 **Dimension 5 is advisory** — its findings classify as WARNING or SUGGESTION only, never CRITICAL. The user decides whether to act before archiving; living-doc drift never blocks the archive.
+
+**Dimension 6 is WARNING at most** — each difference from the approved mockup, and missing build screenshots, is a WARNING with `reach: reachable`, so `fix-from-verify` picks it up by default. The person reading the PR decides whether a remaining difference is acceptable; the side-by-side table in the report is what they look at (`references/ui-proposal.md`).
 
 **Graceful Degradation**
 - Gherkin skipped: skip Dimension 1, strengthen Dimension 2 (proposal alignment)
 - Only features exist: verify Gherkin coverage only
 - Features + proposal: verify coverage + alignment
-- Features + proposal + design: verify all five dimensions (Dimension 5 only when living docs exist)
+- Features + proposal + design: verify all six dimensions (Dimension 5 only when living docs exist, Dimension 6 only when design.md has `## Screen structure`)
 - Always note which checks were skipped and why
