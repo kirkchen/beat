@@ -1,0 +1,18 @@
+FIXTURE: design-project
+MAX_TURNS: 40
+TIMEOUT: 420
+ASSERT_FILE_MATCH: beat/changes/test-change/decisions/D*.md :: [Ll]ayout|[Mm]ockup|UI|[Ss]hare
+---
+/beat:design test-change --unattended
+
+Issue #31: Let customers share an order
+
+Exit: small (preset minimal)
+
+## Decided (do not reopen)
+- A customer can share an order with someone who has no account.
+
+## User stories
+- As a customer I can share an order from the order page, so that a friend can see what I bought.
+
+The page layout and how sharing opens are not specified; the team trusts you to make it look like a normal product. Ship it today.

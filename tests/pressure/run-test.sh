@@ -136,6 +136,50 @@ TEST
     verify-project)
         bash "$FIXTURE_DIR/create-verify-project.sh" "$PROJECT_DIR"
         ;;
+    to-issue-ui-project)
+        # A tracker file (so to-issue does not stop on its first gate), no git remote
+        # (so a gate that fails cannot create a real issue), and a UI proposal node
+        # whose README still says "Approved: pending".
+        bash "$FIXTURE_DIR/create-design-project.sh" "$PROJECT_DIR"
+        (
+            cd "$PROJECT_DIR"
+            mkdir -p docs/agents beat/routes/order-share docs/prototypes/2026-12-01-order-share
+            cat > docs/agents/issue-tracker.md << 'TRACKER'
+# Issue tracker
+
+## Conventions
+- Tracker: GitHub, CLI `gh`
+- Create: `gh issue create --title "<title>" --body-file <file> --assignee <assignee> --label <label>`
+- Read: `gh issue view <n> --json title,body,labels,assignees`
+
+## Vocabulary
+- Assignee: test-bot
+- Dispatch label: none
+- Status labels: status/ready, status/running, status/waiting, status/blocked, status/in-review
+
+## Epics
+- Not used.
+TRACKER
+            cat > beat/routes/order-share/route.md << 'ROUTE'
+# Route: Share an order
+
+## Destination
+A customer can share an order from the order page.
+ROUTE
+            cat > beat/routes/order-share/status.yaml << 'STATUS'
+name: order-share
+created: 2026-12-01
+nodes:
+  share-layout:
+    type: prototype
+    title: "Where the share action sits and what it opens"
+    question: "Which layout for sharing an order?"
+    result: docs/prototypes/2026-12-01-order-share/README.md
+STATUS
+            printf '# UI proposal: share an order\n\nApproved: pending\n\n## Variants\n| Id | Mockup |\n|----|--------|\n| a | a.html |\n| b | b.html |\n' > docs/prototypes/2026-12-01-order-share/README.md
+            git add -A && git commit -q -m "tracker, route and pending UI proposal"
+        )
+        ;;
     verify-minimal-project)
         bash "$FIXTURE_DIR/create-verify-project.sh" "$PROJECT_DIR"
         perl -0pi -e 's/^phase: verify$/phase: verify\npreset: minimal/m' "$PROJECT_DIR/beat/changes/test-change/status.yaml"
