@@ -89,6 +89,8 @@ digraph to_issue {
     "Exit declared?" [shape=diamond];
     "Stop: finish /beat:explore" [shape=octagon];
     "Which exit?" [shape=diamond];
+    "UI: line present,\nproposal not pending?" [shape=diamond, style=bold];
+    "Stop: pick in /beat:explore" [shape=octagon];
     "Write body, reread as outsider" [shape=box, style=bold];
     "Create or rewrite one issue\n(assignee, type/*, status/ready)" [shape=box];
     "Create one issue\n(blocker, who resolves it)" [shape=box];
@@ -108,7 +110,10 @@ digraph to_issue {
     "Read Exit: line above Beat Handoff" -> "Exit declared?";
     "Exit declared?" -> "Stop: finish /beat:explore" [label="no"];
     "Exit declared?" -> "Which exit?" [label="yes"];
-    "Which exit?" -> "Write body, reread as outsider" [label="small / standard\n/ blocked"];
+    "Which exit?" -> "UI: line present,\nproposal not pending?" [label="small / standard"];
+    "Which exit?" -> "Write body, reread as outsider" [label="blocked"];
+    "UI: line present,\nproposal not pending?" -> "Stop: pick in /beat:explore" [label="no"];
+    "UI: line present,\nproposal not pending?" -> "Write body, reread as outsider" [label="yes"];
     "Which exit?" -> "Comment reason, close\nexisting issue (if any)" [label="drop"];
     "Which exit?" -> "Route exists?" [label="too-big"];
     "Write body, reread as outsider" -> "Create or rewrite one issue\n(assignee, type/*, status/ready)" [label="small / standard"];
@@ -146,8 +151,8 @@ No `Exit:` line → stop: "This exploration has no declared exit. Finish `/beat:
 For `small` and `standard`, read the `UI:` line directly above the `Exit:` line (`skills/explore/SKILL.md` "UI Proposal"):
 
 - `UI: none`: no screens section.
-- `UI: existing (<rule or page>)`: a one-line screens section naming that rule or page.
-- `UI: <route>/<node-id> (approved: <id>)`: read the node's `result` README and confirm its first line under the title is `Approved: <id>` with the same id. It is the source of the screens section.
+- `UI: existing (<rule or page>)`: a one-line screens section naming that rule or page. The parentheses must name something you can open: a section of `CODING_STANDARDS.md` or the design-system doc, or the source file of an existing page that already does the same thing. Open it. When nothing is named, or what is named does not show the pattern, treat the line as missing. A new interaction is never `existing`, because by definition no page has it yet.
+- `UI: <route>/<node-id> (approved: <id>)`: read the node's `result` README and confirm its first line under the title is `Approved: <id> — <who>, <date>` with the same id, a person and a date. It is the source of the screens section. Quote that line in the report, so the person running to-issue sees who approved what; an `Approved:` line without a person is treated as pending.
 - `UI: <route>/<node-id> (pending)`, or a README that still says `Approved: pending`: stop: "The UI proposal has no picked variant. Pick one in `/beat:explore` first; the issue is built from the picked screen." End with `blocked-on: decision — UI proposal <route>/<node-id> not picked` and `next: /beat:explore <route>`.
 - No `UI:` line: stop the same way as a missing exit: "This exploration has no `UI:` line. Finish `/beat:explore` first."
 

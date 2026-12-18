@@ -169,7 +169,7 @@ Once the shape of the work has settled, and before declaring the exit, check it 
 
 ```
 UI: none                                   ← nothing a user sees changes
-UI: existing (<rule or page it copies>)    ← copy only, or an existing pattern the project's UI rules already cover
+UI: existing (<rule or page it copies>)    ← copy only, or an existing pattern; name a CODING_STANDARDS.md / design-system section or an existing page's source file that to-issue can open
 UI: <route>/<node-id> (approved: <id>)     ← a UI proposal, picked
 UI: <route>/<node-id> (pending)            ← a UI proposal, not yet picked
 ```
@@ -229,7 +229,7 @@ End with the handoff block from `references/handoff-report.md`, `next` being the
 - **Don't fake understanding** -- If something is unclear, dig deeper
 - **Don't rush** -- Exploration is thinking time, not task time
 - **Don't force structure** -- Let patterns emerge naturally; the exit is declared at the end, not imposed at the start
-- **Don't auto-capture** -- Offer to save insights, don't just do it
+- **Don't auto-capture** -- Offer to save insights, don't just do it (the one exception is a UI proposal, which the UI check requires)
 - **Do declare an exit** -- With the facts that justify it; the user can override
 - **Do show new screens before they are built** -- Two or three variants, picked by a person, before any issue or design
 - **Do visualize** -- A good diagram is worth many paragraphs

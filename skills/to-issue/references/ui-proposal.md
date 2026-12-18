@@ -12,7 +12,7 @@ A UI proposal is required when the change does at least one of:
 - adds a page or changes how a page is structured (navigation, tabs, panels, the order of the main regions);
 - introduces an interaction the product does not have yet (a share flow, drag to reorder, a new kind of dialog, inline editing where there was none).
 
-It does not apply when the change only edits copy, or reuses an existing pattern where the project's UI rules (`CODING_STANDARDS.md`, a design-system doc) already say how it looks. Say which rule or existing page it copies, in one line; that line is what `/beat:to-issue` and `/beat:design` read.
+It does not apply when the change only edits copy, or reuses an existing pattern where the project's UI rules (`CODING_STANDARDS.md`, a design-system doc) already say how it looks. Say which rule or existing page it copies, in one line, naming something a later phase can open (a section of `CODING_STANDARDS.md` or the design-system doc, or the source file of the page it copies); that line is what `/beat:to-issue` and `/beat:design` read. A new interaction is never exempt this way: no existing page has it.
 
 ## What the proposal contains
 
@@ -78,7 +78,7 @@ Approved: pending
 
 ## Unattended runs
 
-Explore is never unattended, so the pick always happens with a person there. A later phase that runs unattended and finds a change that meets the trigger with no approved proposal does not choose a layout: that is on the brief list in `references/unattended-mode.md`, and it writes a brief and stops. UI details inside the approved structure (spacing, an icon, the wording of an empty state) may be taken as `judgement: ui: …` lines in `decisions/assumed.md`; archive lists those lines with screenshots in the PR so a person sees each one.
+Explore is never unattended, so the pick always happens with a person there. A later phase that runs unattended and finds a change that meets the trigger with no approved proposal does not choose a layout: that is on the brief list in `references/unattended-mode.md`, and it writes a brief and stops. The `UI:` classification on an issue (`none`, `existing (…)`) is a stated value, but following it when the trigger plainly holds would drop the check this change needs, so it is the exception in "A stated value is never replaced": a brief, not a judgement. UI details inside the approved structure (spacing, an icon, the wording of an empty state) may be taken as `judgement: ui: …` lines in `decisions/assumed.md`; archive lists those lines with screenshots in the PR so a person sees each one.
 
 ## Screenshots of the build
 
