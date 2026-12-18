@@ -6,7 +6,7 @@ source "$(dirname "$0")/../test-helpers.sh"
 echo "=== verify Enforcement Smoke Tests ==="
 
 output=$(run_claude "As beat:verify, how many dimensions do you check?" 30)
-assert_contains "$output" "four\|five\|4\|5" "verify knows the number of dimensions (4 + advisory Dimension 5)"
+assert_contains "$output" "six\|6" "verify knows the number of dimensions (six; Dimension 6 only for UI changes)"
 
 output=$(run_claude "As beat:verify, what does Dimension 4 check?" 30)
 assert_contains "$output" "code.*quality\|code.*review\|code-reviewer" "verify knows Dimension 4 is code quality"
@@ -58,5 +58,9 @@ assert_contains "$output" "verify\.md\|findings\|fix-from-verify" "verify knows 
 
 output=$(run_claude "As beat:verify, when is the verify/apply loop converged, and what may a round-2 run record as new findings?" 60 5)
 assert_contains "$output" "CRITICAL\|converged\|ramp\|round" "verify knows the severity floor and iteration ramp"
+
+output=$(run_claude "As beat:verify, design.md has a Screen structure section. What does Dimension 6 compare, and what severity is a missing build screenshot?" 60 5)
+assert_contains "$output" "mockup" "verify compares build screenshots with the approved mockup"
+assert_contains "$output" "WARNING" "verify records a missing screenshot as WARNING"
 
 print_summary

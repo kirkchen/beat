@@ -27,4 +27,8 @@ output=$(run_claude "As beat:explore, the project has docs/agents/issue-tracker.
 assert_contains "$output" 'session ends\|before the session\|only in this conversation\|session 結束\|這段對話' "explore names /beat:design as a second way on and says it must start in this session"
 assert_contains "$output" 'next[^"]\{0,80\}/beat:to-issue\|/beat:to-issue[^"]\{0,80\}next' "explore keeps /beat:to-issue as next in a tracker project"
 
+output=$(run_claude "As beat:explore, the settled work adds a new share button that opens a share sheet on the order page. What do you build before declaring the exit, and who picks?" 60 5)
+assert_contains "$output" "mockup\|variant\|UI proposal" "explore builds a UI proposal for a new interaction"
+assert_contains "$output" "person\|user\|human\|使用者" "explore leaves the pick to a person"
+
 print_summary
