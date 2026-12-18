@@ -138,6 +138,7 @@ explore ──exit──► [to-issue ──label──►] design → plan → 
 | Feature | `design → plan → apply → verify → archive` | Add password reset flow |
 | Too big for one change | `explore` declares `too-big` → `beat/routes/<name>/` map → each node is its own change | Payment processing system |
 | Needs a look first | `explore` declares `blocked` → research (agent) / prototype (storybook, human picks) / decision node → explore again | "Thread or inline replies?" |
+| New screen or interaction | `explore` builds a UI proposal (2–3 mockups from your design tokens, a state matrix, sibling-page screenshots) → a person picks → `to-issue` / `design` → verify compares build screenshots with the pick | "Add a share action to the order page" |
 
 Every change lives in `beat/changes/<name>/` with a `status.yaml` tracking where you are. `/beat:explore` ends by naming one of those paths; `/beat:verify` writes its findings to `verify.md` and `/beat:apply fix-from-verify` works through them; every skill ends with a `## Beat Handoff` block saying what to run next.
 

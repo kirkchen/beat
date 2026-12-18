@@ -4,6 +4,43 @@ All notable changes to Beat are documented in this file. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and Beat adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- UI proposal (`references/ui-proposal.md`). When an exploration adds or
+  moves a user-visible section, changes a page's structure or introduces a
+  new interaction, `/beat:explore` builds a `prototype` node with a
+  reference inventory (affected and sibling pages, reused components, how
+  common products do it), two or three static mockups from the project's
+  own tokens and component classes, and a state matrix, then stops for a
+  person to pick. Explore prints a `UI:` line above `Exit:`.
+- `/beat:design` writes a `## Screen structure` section in `design.md` for
+  every UI change, even under `minimal`: before/after, sibling pages
+  aligned or deferred (deferred ones get a reason and a tracking issue),
+  the project's UI rules, the approved mockup.
+- `/beat:plan` always includes the User experience review role for a UI
+  change, and its checklist asks for sibling-page consistency, the
+  project's UI rules, every state, and a task that stores build
+  screenshots.
+- `/beat:verify` Dimension 6 (UI fidelity): build screenshots beside the
+  approved mockup, each difference listed; missing screenshots are a
+  WARNING. `verify.md` accepts `dimension: 6`.
+- `/beat:archive` puts screenshots, or where they are stored, in the PR body
+  of a UI change, and the unattended decisions section lists the run's
+  `judgement: ui:` calls.
+- `config.yaml` `ui.design_system` and `ui.screenshots` (optional).
+
+### Changed (breaking for callers that automate the pipeline)
+
+- `/beat:to-issue` stops when the exploration has no `UI:` line, and stops
+  with `blocked-on: decision` while a UI proposal still says
+  `Approved: pending`. Explorations finished before this release need the
+  `UI:` line added (rerun the end of `/beat:explore`).
+- Unattended mode: a new section, page structure or interaction that no
+  approved UI proposal covers is on the brief list; the run never picks a
+  layout.
+
 ## [0.11.0] - 2026-11-23
 
 ### Changed (breaking for callers that automate the pipeline)
