@@ -31,7 +31,8 @@ A default is an answer that something other than this run already names. Check i
 
 - changes observable behaviour: a scenario's Then, an error a caller sees, a default value a user gets;
 - changes a public interface, a schema, a stored format or a dependency;
-- drops or relaxes a check: a skipped artifact, a weaker preset, a test left out, a review role removed.
+- drops or relaxes a check: a skipped artifact, a weaker preset, a test left out, a review role removed;
+- adds or moves a user-visible section, changes a page's structure, or introduces a new interaction that no approved UI proposal covers (`references/ui-proposal.md` "When it applies"). The brief offers the variants; the run never picks the layout.
 
 A per-skill row never overrides the brief list. A row names what to do with the ordinary case of its prompt; when the choice in front of the run does something on the list (apply finds it needs a new dependency or a schema change that no Key Decision covers), it is a brief, whatever the row says.
 
@@ -42,6 +43,8 @@ A per-skill row never overrides the brief list. A row names what to do with the 
 **Companion skills ask too.** `superpowers:brainstorming` (design) asks questions and wants the description approved; TDD asks about test placement; `grilling` asks one question at a time. In unattended mode every one of these is answered from the issue body: the locked-decisions section **is** the approval, the user stories are the description, and an open question that the body does not answer is a decision brief, not a turn that ends on a question. A run that ends on a question has no handoff block, and the caller has nothing to act on.
 
 **Which change.** The caller may pass the issue instead of the change name. A phase finds its change by `status.yaml` `issue` (schema: `references/status-schema.md`): the directory under `beat/changes/` (not `archive/`) whose `issue` equals the issue in the prompt. `/beat:design` writes that field when it creates the change from an issue, so later phases find it however many other changes are lying around (`validate-beat.mjs` warns about leftovers but never blocks on them). When no directory matches (the change predates the field, or the prompt names no issue), fall back to the single directory that is not `archive/`; when that still leaves more than one candidate, or two directories claim the same issue, stop with `blocked-on: env` naming them.
+
+**UI details.** Inside the structure an approved UI proposal fixes, smaller visual choices (spacing, an icon, the wording of an empty or error state, which existing component to reuse) follow the general rule and may be judgement calls. Write them as `- <phase>: judgement: ui: <what was chosen>`, so `/beat:archive` can list them under the PR's UI decisions with a screenshot each.
 
 `decisions/` is created lazily on first use. `assumed.md` is append-only and read by `/beat:archive` for the PR body. `sensitive.md` holds the last sensitivity verdict (`yes|no`, which situation or path, which phase) so a later phase in a new session can repeat it. Brief ids increase within a change and are never reused, so re-running a phase after a gate reply does not collide.
 
@@ -66,6 +69,7 @@ What each interactive prompt becomes. Anything not listed follows the general ru
 | design | "What do you want to build?" (no input) | `env` — a dispatched change always has an input |
 | design | Preset question | The preset named in the issue body (`出口：small（preset minimal）` from `/beat:to-issue`): taken as given, never replaced by another preset ("A stated value is never replaced" above). No preset named: `standard`; assumed |
 | design | ADR gate on a Key Decision | Decision in the locked section: skip the gate, copy as given. Otherwise all three hold: it is a decision the human has not made — brief, stop. The ADR is written after the reply, from the answer. |
+| design | UI change with no approved UI proposal in the issue | Brief, with the variants built per `references/ui-proposal.md`; never pick one. A UI change the issue marks `existing (…)` follows that rule; assumed |
 | design | grilling offer | Call `grilling` and `domain-modeling` directly when a term fails the four-challenge check; they are model-invoked. Never offer `grill-with-docs` (user-invoked, unreachable). |
 | plan | Review roles | Use the suggested roles; assumed |
 | plan | Sensitivity | Read `decisions/sensitive.md`; when `yes`, write the plan brief (`references/decision-brief.md` "Plan brief") to `decisions/P1.md` and print it above the handoff block |

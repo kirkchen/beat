@@ -95,6 +95,7 @@ When the invocation carries `--unattended`, nobody can answer during the run: fo
 - Copying the change's `design.md` over an existing `beat/features/<capability>/design.md`
 - Finishing archive while any file still references `beat/changes/<name>` (the pre-move path)
 - Deferring archive until the PR is merged, or invoking finishing-a-development-branch with the archive result uncommitted
+- A PR for a change with `## Screen structure` whose body has no screens section (screenshots, their location, or why there are none)
 
 ## Process Flow
 
@@ -357,6 +358,8 @@ digraph archive {
 
 7. **Finish the development branch**
 
+   **UI changes, both modes.** When the archived `design.md` has a `## Screen structure` section, the PR body carries a screens section (`## 畫面` in a zh-TW project, `## Screens` otherwise): for each state, the build screenshot next to the approved mockup, or a link to where the screenshots are kept (`config.yaml` `ui.screenshots`, e.g. the CI artifact name; default the archived `screenshots/` directory), plus the sibling pages deferred with their tracking issues. No screenshots → the section says why in one line (for example "CI artifact expired", "verify recorded them missing: F4"); it is never left out. In interactive mode, hand this section to finishing-a-development-branch as part of the PR body when the user picks the PR option. See `references/ui-proposal.md`.
+
    **Interactive:** invoke `superpowers:finishing-a-development-branch` (if available) to guide the user through merge, PR creation, or cleanup. The archive commit from step 5c is already on the branch, so whichever option the user picks carries it — this is the first point in the pipeline where pushing is expected. If not available, skip this step.
 
    **Unattended** (`references/unattended-mode.md`): do not invoke finishing-a-development-branch. Push the branch (`git push -u origin <branch>`) and open a **ready** pull request (never a draft) against the base branch. Build the body with the `pr` skill from mattpocock/skills when installed (it shapes the smallest visual, before/after evidence and the one-way / two-way door call), the project's PR template when there is one, and in every case one section with this exact heading that the human reads before the diff:
@@ -365,13 +368,14 @@ digraph archive {
    ## 決定與影響
    - 已定案（來自 issue）：<each locked decision, one line; "無" if none>
    - 這次做的決定：<each Key Decision from design.md with its ADR link; each D<n> brief with its outcome>
-   - assumed（採預設、沒問人）：<each line of decisions/assumed.md; "無" if the file is absent>
+   - assumed（採預設、沒問人）：<each line of decisions/assumed.md except the `judgement: ui:` ones; "無" if the file is absent>
+   - UI 決定：<each `judgement: ui:` line of decisions/assumed.md with the build screenshot that shows it; "無" if none>
    - 沒處理的 verify WARNING：<open WARNING / SUGGESTION ids with one phrase each; "無">
    - sensitive：<"無", or which situation / path matched and in which phase>
    - preset 升級：<from → to and reason, or "無">
    ```
 
-   Use the English heading `## Decisions and impact` with the same bullets when the project's `language` is not zh-TW. The data comes from `decisions/`, `design.md`, `verify.md` and `status.yaml` in the archived directory — read them, do not recall. When `status.yaml` has `issue` (or the change otherwise came from an issue), the body ends with `Closes <issue>` (for example `Closes #454`) so the merge closes it. Report the PR URL in the summary above the handoff block. Merge stays with the human.
+   Use the English heading `## Decisions and impact` with the same bullets (the UI one as `UI decisions:`) when the project's `language` is not zh-TW. The data comes from `decisions/`, `design.md`, `verify.md` and `status.yaml` in the archived directory — read them, do not recall. When `status.yaml` has `issue` (or the change otherwise came from an issue), the body ends with `Closes <issue>` (for example `Closes #454`) so the merge closes it. Report the PR URL in the summary above the handoff block. Merge stays with the human.
 
    **Re-entry.** If an earlier unattended run stopped with `env` part-way, resume from what is on disk: the directory already under `beat/changes/archive/` means the move is done; a commit whose message starts with `archive(<name>)` means step 5c is done; `gh pr view` showing a PR for this branch means step 7 is done. Never redo a step whose result exists.
 
