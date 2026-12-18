@@ -58,7 +58,7 @@ Node types:
 | Type | Who does it | Done when |
 |------|-------------|-----------|
 | `research` | Agent, unattended (AFK) | `result` file exists — a markdown note in the repo |
-| `prototype` | Agent builds, human judges (HITL) | `result` file exists and names the approved option |
+| `prototype` | Agent builds, human judges (HITL) | `result` file exists and names the approved option. A UI proposal (`references/ui-proposal.md`) is a prototype node whose result says so on an `Approved: <id>` line; `Approved: pending` is not done. |
 | `decision` | Human (HITL) | `result` file exists — may be an ADR path |
 | `change` | Beat change, six phases | the change's `status.yaml` has `phase: archive` |
 
