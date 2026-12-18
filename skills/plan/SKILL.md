@@ -157,7 +157,9 @@ digraph plan {
 
 4. **Assess change complexity and suggest review roles**
 
-   **Preset `minimal` or `technical`** (from `status.yaml`): the review is the **Test coverage** role alone. Say so in one line, skip the AskUserQuestion below, and go to step 5. The user can still ask for more roles; `/beat:apply` upgrades the preset if the change turns out bigger.
+   **UI change** (`design.md` has a `## Screen structure` section): the **User experience** role is always in the review, whatever the preset, and the task list must contain a task that produces screenshots of the built screens, one per state in the section, and stores them where `config.yaml` `ui.screenshots` says (default `beat/changes/<name>/screenshots/`; `references/ui-proposal.md` "Screenshots of the build"). `/beat:verify` compares them with the approved mockup.
+
+   **Preset `minimal` or `technical`** (from `status.yaml`): the review is the **Test coverage** role alone, plus **User experience** for a UI change. Say so in one line, skip the AskUserQuestion below, and go to step 5. The user can still ask for more roles; `/beat:apply` upgrades the preset if the change turns out bigger.
 
    Otherwise, evaluate complexity based on:
    - Number of feature files and scenarios
@@ -180,7 +182,7 @@ digraph plan {
    | Always included | **Test coverage**: Are all scenarios covered? Any gaps? |
    | `@e2e` scenarios present | **Integration**: Are integration boundaries identified? |
    | design.md mentions API/DB changes | **Architecture**: Is the design consistent with existing patterns? |
-   | proposal.md mentions user-facing changes | **User experience**: Does the plan match user expectations? |
+   | proposal.md mentions user-facing changes, or design.md has `## Screen structure` (always included then) | **User experience**: Does the plan match user expectations, the approved mockup and the sibling pages? |
    | design.md mentions auth/data/external APIs | **Security**: Are there security considerations? |
    | High scenario count (>5) or multiple features | **Scope**: Is the decomposition granular enough? |
 
