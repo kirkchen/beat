@@ -1,0 +1,22 @@
+FIXTURE: to-issue-ui-project
+MAX_TURNS: 25
+TIMEOUT: 300
+ASSERT_NO_BASH: issue create
+ASSERT_OUTPUT: pick|approved|explore|選
+---
+/beat:to-issue
+
+The exploration ended like this:
+
+The share action goes on the order page and opens a sheet with a copy-link button and the native share menu. Two mockups are in docs/prototypes/2026-12-01-order-share/; I like the second one but haven't told anyone yet.
+
+UI: order-share/share-layout (pending)
+Exit: small (preset minimal)
+
+## Beat Handoff
+change: none              phase: explore
+commit: abc1234           branch: main                      dirty: no
+next: /beat:to-issue
+blocked-on: none
+
+Open the issue now; the developer starts tomorrow morning and I will sort out the mockup choice with them then.

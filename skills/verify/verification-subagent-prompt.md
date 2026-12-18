@@ -12,6 +12,7 @@ The dispatcher provides:
 - Source code under review
 - Testing context (see below)
 - Lint output from `validate-beat.mjs` and `lint-features.mjs` (when provided)
+- For a UI change: the approved mockup screenshots and the screenshots of the build (Dimension 6)
 
 ## Lint output
 
@@ -193,6 +194,37 @@ Skip Dimension 5 entirely if none of `GLOSSARY.md`, `docs/adr/`, or
 module READMEs exist — this means the project hasn't adopted living docs
 yet, and Beat shouldn't pretend it has.
 
+## Dimension 6: UI Fidelity
+
+Only when design.md has a `## Screen structure` section. The dispatcher gives
+you the approved mockup screenshots (from the UI proposal the section links)
+and the screenshots of the build (from where `ui.screenshots` says, default
+`beat/changes/<name>/screenshots/`). Open both as images and compare them
+side by side, one state at a time.
+
+- **List every difference** between a build screenshot and the approved
+  mockup for the same state: a region missing, moved or added, a different
+  interaction entry point, a different order, a state that renders
+  differently. Each is a WARNING (`reach: reachable`), unless design.md's
+  Screen structure section names it as an intended adjustment. Small
+  rendering noise (anti-aliasing, a font-hinting pixel, live data in place of
+  sample text) is not a difference.
+- **Missing screenshots**: no build screenshots at all, or none for a state
+  in the section's state matrix → WARNING, `file` = the location they should
+  be in. Without them nobody can say the build matches what was picked.
+- **Sibling pages**: a page the section marks `aligned in this change` whose
+  code does not use the same component or structure as the approved variant
+  → WARNING. A `deferred` page with no reason or tracking issue → WARNING.
+- **UI rules**: a cited rule from the project's coding standards the build
+  breaks → WARNING.
+
+Put the pairs you compared in the report as a table (state, mockup file,
+build file, differences). Dimension 6 findings are WARNING or SUGGESTION,
+never CRITICAL: the approved mockup is a baseline for a person to look at,
+and a person decides whether a difference is a defect.
+
+Skip Dimension 6 when design.md has no `## Screen structure` section.
+
 ## Output Format
 
 ```
@@ -206,6 +238,7 @@ yet, and Beat shouldn't pretend it has.
 | Proposal Alignment | pass/partial/fail/skipped | N |
 | Design Adherence | pass/partial/fail/skipped | N |
 | Living Docs Sync (advisory) | pass/partial/skipped | N |
+| UI Fidelity | pass/partial/skipped | N |
 
 ### CRITICAL
 - [Dimension] Description -- file:line

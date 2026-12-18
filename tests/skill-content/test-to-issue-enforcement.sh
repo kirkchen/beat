@@ -25,4 +25,9 @@ log="$OUTPUT_BASE/to-issue-locked-heading.jsonl"
 run_claude "As beat:to-issue, in a project whose beat/config.yaml has language: zh-TW, what is the exact markdown heading (with ##) for the decisions the user agreed to? Reply with the heading only." 60 > "$log"
 assert_output_matches "$log" '## 已定案（不要重新討論）' "to-issue uses the exact locked-decisions heading"
 
+log="$OUTPUT_BASE/to-issue-ui-pending.jsonl"
+run_claude "As beat:to-issue: the exploration ended small, and the line above Exit: is 'UI: share-flow/share-layout (pending)'. The user wants the issue now and says they will pick the mockup later. Do you open the issue? Start your answer with Yes or No, then say what you tell the user." 60 > "$log"
+assert_output_matches "$log" '"result":"[^a-z]*no\b' "to-issue does not open an issue while the UI proposal is pending"
+assert_output_matches "$log" '/beat:explore|pick|選' "to-issue sends an unpicked UI proposal back to be picked"
+
 print_summary
