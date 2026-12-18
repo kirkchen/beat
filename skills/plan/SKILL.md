@@ -60,11 +60,13 @@ When the invocation carries `--unattended`, nobody can answer during the run: fo
 | "The user wants speed, invoking superpowers will slow us down" | Skipping prerequisites produces lower-quality tasks that cause rework during apply. |
 | "The spec artifacts are clear enough, review is overkill" | Review catches blind spots that the spec author can't see. The more obvious the spec seems, the more likely assumptions are hiding. |
 | "I'll skip review for this small change" | Small changes still get the test coverage check — the preset decides how many roles, never whether to review. `minimal`/`technical` means one role, not zero. |
+| "It's a minimal change, test coverage is the only role, even with a Screen structure section" | The UI change is the one place nobody looked at the screen before. The User experience role and the screenshot task are what make verify's comparison possible; without the task, Dimension 6 has nothing to read. |
 | "The review rejected option X — let's just note it in tasks.md" | If the rejection reason is load-bearing for future reviewers, it'll be re-litigated. Run the ADR gate; if all three conditions hold, write the ADR. |
 
 ## Red Flags — STOP if you catch yourself:
 
 - Writing any file before invoking using-git-worktrees
+- A change with `## Screen structure` reviewed without the User experience role, or a tasks.md with no task that stores build screenshots
 - Writing `- [ ]` task checkboxes without having invoked writing-plans
 - Creating tasks without reading spec artifacts first
 - Thinking "review isn't needed for this particular change"

@@ -143,7 +143,10 @@ digraph design {
     "Create gherkin\n(new features only)" -> "Self-review gherkin";
     "Self-review gherkin" -> "Includes design?";
     "Includes design?" -> "Invoke brainstorming" [label="yes, only if\nnot yet invoked"];
-    "Includes design?" -> "Commit artifacts" [label="no"];
+    "Includes design?" -> "UI change?" [label="no"];
+    "UI change?" [shape=diamond, style=bold];
+    "UI change?" -> "Commit artifacts" [label="no"];
+    "UI change?" -> "Invoke brainstorming" [label="yes: design.md with\nScreen structure only"];
     "Invoke brainstorming" -> "Create design" [label="for design"];
     "Create design" -> "ADR gate\n(per Key Decision)" [style=bold];
     "ADR gate\n(per Key Decision)" -> "Self-review design";

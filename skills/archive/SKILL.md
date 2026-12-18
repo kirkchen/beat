@@ -81,6 +81,7 @@ When the invocation carries `--unattended`, nobody can answer during the run: fo
 | "The change's design.md is the latest, so copying it over the capability's is correct" | The capability's design.md accumulates decisions from every change that touched it. Overwriting keeps only the last change's view and silently drops everything earlier changes decided. Merge, then rewrite as current state. |
 | "The PR isn't merged yet — archive after it lands" | Archive is the last commit on the feature branch and is what invokes finishing-a-development-branch (merge/PR). Archiving after merge leaves an active change directory on `main` and needs a second PR just for housekeeping. Archive now, then let step 7 open the PR. |
 | "The user said skip it, so I'll leave it out and move on" | An explicit skip is the user's call — an informed one. Say what stays out of the living docs and confirm once; then the skip goes in the summary. The failure is the silent omission, not the skip. |
+| "The UI change has no screenshots, so I'll leave the screens section out of the PR" | The section is where a person reviewing the PR finds out whether anyone looked at the screen. With no screenshots it says why in one line; leaving it out hides that. |
 | "Links to the old change path will still resolve through git history" | Nobody follows links through git history. Every `beat/changes/<name>` reference in ADRs, features, and READMEs is dead the moment the directory moves. Rewrite them now — it's one grep. |
 
 ## Red Flags — STOP if you catch yourself:

@@ -63,11 +63,14 @@ When the invocation carries `--unattended`, nobody can answer during the run: fo
 | "There are still WARNINGs open, we should go another round" | Zero open CRITICAL is converged. WARNINGs and SUGGESTIONs are surfaced for the user to pick from, not a reason to loop. Every extra round finds new edge cases in the code the last fix touched; that is the loop, not progress. |
 | "It's a race, it could happen, so it's a WARNING" | If no scenario, goal or decision describes that interleaving and no test can exercise it deterministically, it is speculative: record it once as a SUGGESTION with `reach: speculative` and move on. Chasing hypothetical interleavings is how the loop never ends. |
 | "Round 4 — the cap says stop, so this CRITICAL can wait" | The cap never touches CRITICAL. A CRITICAL is fixed on whatever round it appears; what stops at round 4 is the hunt for new WARNINGs and SUGGESTIONs. |
+| "No build screenshots, so Dimension 6 doesn't apply" | Missing screenshots are the finding, not a reason to skip: record a WARNING at the location they should be in. Dimension 6 is skipped only when design.md has no `## Screen structure` section. |
+| "The difference from the mockup is small, the person will see it in the PR" | They see it because verify listed it. Every difference goes in the table and in a WARNING, unless design.md names it as an intended adjustment. |
 | "This touched a shared file, I'd better run full again" | A full run after round 1 is the user's call, not the skill's. Say which files were shared and let them decide. |
 
 ## Red Flags — STOP if you catch yourself:
 
 - Verifying any dimension yourself instead of dispatching a subagent
+- Skipping Dimension 6 on a change with `## Screen structure` because the screenshots are missing or hard to fetch
 - Dispatching subagents sequentially instead of in parallel (standard strength)
 - Dropping the code-quality prompt on a `minimal` change instead of folding it into the single subagent
 - Claiming verification passed without reading the subagent reports
