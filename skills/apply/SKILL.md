@@ -254,7 +254,7 @@ digraph apply {
       - After writing the test, update the .feature file with a `@covered-by` annotation (placed between the tag and the scenario line):
         ```gherkin
         @behavior @happy-path
-        # @covered-by: <relative path to test file>
+        # @covered-by: <relative path to test file, optionally ::test_name>
         Scenario: <name>
         ```
 
@@ -280,7 +280,7 @@ digraph apply {
 
    f. **Scenario completion check** (before moving to the next scenario):
 
-      Run `node <skill-dir>/scripts/lint-features.mjs beat/changes/<name>/features/*.feature` (see `references/lint-tools.md`). It checks the `@covered-by` annotations that exist, their position, that each test file exists and carries the `@scenario:` annotation, and the layer tag; scenarios not yet implemented have no annotation and do not fail it. Confirm the scenario you just finished has its `@covered-by`. Fix every error it lists; rerun until it exits 0. After the last scenario, run it once more with `--require-covered-by` so every scenario is covered (skip that run in no-test mode).
+      Run `node <skill-dir>/scripts/lint-features.mjs beat/changes/<name>/features/*.feature` (see `references/lint-tools.md`). It checks the `@covered-by` annotations that exist, their position, that each test file exists, contains the test named after `::`, and carries the `@scenario:` annotation, and the layer tag; scenarios not yet implemented have no annotation and do not fail it. Confirm the scenario you just finished has its `@covered-by`. Fix every error it lists; rerun until it exits 0. After the last scenario, run it once more with `--require-covered-by` so every scenario is covered (skip that run in no-test mode).
 
       Then confirm by hand what lint cannot see:
       - [ ] The test is executable, not a skeleton (run it)
