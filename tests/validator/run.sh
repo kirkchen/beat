@@ -71,12 +71,18 @@ if [ $rc -ne 0 ] && echo "$out" | grep -q 'blocked-on scope needs decision'; the
 out=$(node "$VALIDATOR" --handoff bad/handoff.md 2>&1); rc=$?
 if [ $rc -ne 0 ] && echo "$out" | grep -q 'missing "branch"' && echo "$out" | grep -q 'exactly one command' && echo "$out" | grep -q 'commit must be'; then echo "PASS handoff bad"; else echo "FAIL handoff bad"; echo "$out"; fail=1; fi
 echo "== lint-features"
-if node ../../scripts/lint-features.mjs --project good >/dev/null 2>&1; then echo "PASS lint good"; else echo "FAIL lint good"; fail=1; fi
+out=$(node ../../scripts/lint-features.mjs --project good 2>&1); rc=$?
+if [ $rc -eq 0 ] && echo "$out" | grep -q ' 0 error(s), 0 warning(s)'; then echo "PASS lint good"; else echo "FAIL lint good"; echo "$out"; fail=1; fi
 out=$(node ../../scripts/lint-features.mjs --project bad --require-covered-by 2>&1); rc=$?
 if [ $rc -eq 0 ]; then echo "FAIL lint bad (expected non-zero)"; fail=1; fi
-for expect in 'error\[1\]' 'error\[2\]' 'warning\[3\]' 'error\[5\]' 'warning\[6\]' 'error\[11\]' 'warning\[12\]'; do
+for expect in 'error\[1\]' 'error\[2\]' 'warning\[3\]' 'error\[5\]' 'warning\[6\]' 'error\[11\]' 'warning\[12\]' \
+  'error\[1\].* missing file: tests/test_gone\.py$' \
+  'error\[1\].* missing test: tests/test_billing\.py::TestBilling::test_clamp$' \
+  'warning\[8\].*: src/billing\.py::next_date$' \
+  'warning\[10\].* tests/test_billing\.py::test_clamp_february has no "@scenario: Annotation is missing"'; do
   if echo "$out" | grep -qE -- "$expect"; then echo "PASS lint expects: $expect"; else echo "FAIL lint missing: $expect"; fail=1; fi
 done
+if [ "$(echo "$out" | grep -c 'node-ids\.feature')" -eq 4 ]; then echo "PASS lint reports each broken node ID once"; else echo "FAIL lint node ID report count"; echo "$out"; fail=1; fi
 echo "== stale-paths (temp git repo)"
 tmp=$(mktemp -d "${TMPDIR:-/tmp}/beat-stale.XXXXXX")
 cp -R good/. "$tmp/"

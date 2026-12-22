@@ -3,7 +3,7 @@
 // references/testing-conventions.md. Deterministic; no LLM.
 //
 // Rules (E = error, W = warning):
-//   1 E  @covered-by references point to existing files
+//   1 E  @covered-by references point to existing files; in path::name the test name appears in the file
 //   2 E  @behavior scenarios have @covered-by — only where tests are expected:
 //        files under beat/features/, or a change whose phase is verify or later
 //        (pass --require-covered-by to force, --no-require-covered-by to relax)
@@ -103,6 +103,12 @@ function testFileMentionsScenario(testPath, scenarioName) {
   return false;
 }
 
+// ---------- rule 1 helper ----------
+function testFileMentionsName(testPath, testName) {
+  let text; try { text = readFileSync(testPath, 'utf8'); } catch { return false; }
+  return (text.match(/[\p{L}\p{N}_]+/gu) ?? []).includes(testName);
+}
+
 // ---------- lint one file ----------
 function lintFile(file) {
   const content = readFileSync(file, 'utf8');
@@ -166,17 +172,22 @@ function lintFile(file) {
         err(file, n, 2, `@behavior scenario missing @covered-by: "${name}"`);
       }
       if (pendingCoveredBy) {
-        const refs = pendingCoveredBy.ref.split(',').map(r => r.trim()).filter(Boolean);
-        const missing = refs.filter(r => !existsSync(join(ROOT, r)));
+        const refs = pendingCoveredBy.ref.split(',').map(r => r.trim()).filter(Boolean).map(ref => {
+          const [path, ...names] = ref.split('::');
+          return { ref, path, testName: names.at(-1), exists: existsSync(join(ROOT, path)) };
+        });
+        const missing = refs.filter(r => !r.exists).map(r => r.path);
         if (missing.length) err(file, pendingCoveredBy.line, 1, `@covered-by references missing file: ${missing.join(', ')}`);
+        const missingTests = refs.filter(r => r.exists && r.testName !== undefined && !testFileMentionsName(join(ROOT, r.path), r.testName)).map(r => r.ref);
+        if (missingTests.length) err(file, pendingCoveredBy.line, 1, `@covered-by references missing test: ${missingTests.join(', ')}`);
         if (isBehavior && !pendingStructural) {
-          const nonTest = refs.filter(r => !TEST_REF_PATTERN.test(r));
+          const nonTest = refs.filter(r => !TEST_REF_PATTERN.test(r.path)).map(r => r.ref);
           if (nonTest.length) warn(file, pendingCoveredBy.line, 8, `@covered-by points at a non-test artifact (add "# @covered-by-structural: <why>" if intentional): ${nonTest.join(', ')}`);
         }
         for (const r of refs) {
-          if (!existsSync(join(ROOT, r))) continue;
-          const ok = testFileMentionsScenario(join(ROOT, r), name);
-          if (ok === false) warn(file, pendingCoveredBy.line, 10, `${r} has no "@scenario: ${name}" annotation`);
+          if (!r.exists) continue;
+          const ok = testFileMentionsScenario(join(ROOT, r.path), name);
+          if (ok === false) warn(file, pendingCoveredBy.line, 10, `${r.ref} has no "@scenario: ${name}" annotation`);
         }
       }
       pendingTags = []; pendingCoveredBy = null; pendingStructural = null; tagLine = 0;
