@@ -79,10 +79,15 @@ for expect in 'error\[1\]' 'error\[2\]' 'warning\[3\]' 'error\[5\]' 'warning\[6\
   'error\[1\].* missing file: tests/test_gone\.py$' \
   'error\[1\].* missing test: tests/test_billing\.py::TestBilling::test_clamp$' \
   'warning\[8\].*: src/billing\.py::next_date$' \
-  'warning\[10\].* tests/test_billing\.py::test_clamp_february has no "@scenario: Annotation is missing"'; do
+  'warning\[10\].* tests/test_billing\.py::test_clamp_february has no "@scenario: Annotation is missing"' \
+  'error\[1\].*multi-line\.feature:7 .* missing file: tests/test_removed\.py$' \
+  'error\[1\].*multi-line\.feature:8 .* missing test: tests/test_billing\.py::test_removed$' \
+  'warning\[8\].*multi-line\.feature:9 .*: src/invoice\.py$' \
+  'warning\[10\].*multi-line\.feature:10 tests/test_unannotated\.py has no'; do
   if echo "$out" | grep -qE -- "$expect"; then echo "PASS lint expects: $expect"; else echo "FAIL lint missing: $expect"; fail=1; fi
 done
 if [ "$(echo "$out" | grep -c 'node-ids\.feature')" -eq 4 ]; then echo "PASS lint reports each broken node ID once"; else echo "FAIL lint node ID report count"; echo "$out"; fail=1; fi
+if [ "$(echo "$out" | grep -c 'multi-line\.feature')" -eq 4 ]; then echo "PASS lint reports each broken reference line once"; else echo "FAIL lint reference line report count"; echo "$out"; fail=1; fi
 echo "== stale-paths (temp git repo)"
 tmp=$(mktemp -d "${TMPDIR:-/tmp}/beat-stale.XXXXXX")
 cp -R good/. "$tmp/"

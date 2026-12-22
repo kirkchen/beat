@@ -13,6 +13,7 @@ Feature: Refunds
 
   @behavior @error-handling
   # @covered-by: tests/test_refund.py::TestLimits::test_second_refund, tests/test_refund.py
+  # @covered-by: tests/test_refund.py::test_full_refund
   Scenario: Second refund is rejected
     Given an order that was refunded in full
     When the agent refunds it again
