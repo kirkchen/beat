@@ -30,6 +30,9 @@ All notable changes to Beat are documented in this file. The format follows
   of a UI change, and the unattended decisions section lists the run's
   `judgement: ui:` calls.
 - `config.yaml` `ui.design_system` and `ui.screenshots` (optional).
+- `lint-features.mjs` accepts `path::name` and `path::Class::name` in
+  `@covered-by`: the file checks use the path, and a test name that does
+  not appear in the file is an error.
 
 ### Changed (breaking for callers that automate the pipeline)
 

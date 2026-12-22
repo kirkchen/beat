@@ -29,6 +29,8 @@ Scenario: Monthly billing adjusts for short months
 Scenario: User logs in with valid credentials
 ```
 
+Accepted forms, comma-separated for several: `path`, `path::name`, `path::Class::name`. The path is relative to the project root; `name` is the test function name as written in that file, without pytest's `[param]` suffix.
+
 ### In test files
 
 Use the project language's comment syntax:
