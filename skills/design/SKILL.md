@@ -33,6 +33,11 @@ Create the glossary lazily — only when the first term is added.
 After writing each artifact: you MUST run the four-check spec self-review
 (placeholder / consistency / scope / ambiguity). Fix issues inline.
 
+When the change touches UI (`references/ui-proposal.md` "When it applies", or the issue has a
+`## 畫面` / `## Screens` section): `design.md` MUST have a `## Screen structure` section, whatever
+the preset. A UI change that meets the trigger with no approved UI proposal behind it is not
+designed here: ask (unattended: brief) instead of choosing a layout.
+
 While writing `design.md`: you MUST run the three-condition ADR gate
 (hard-to-reverse + surprising + real trade-off — see `references/adr-format.md`)
 on each Key Decision. When all three hold, offer to lift the decision into a
@@ -72,6 +77,8 @@ When the invocation carries `--unattended`, nobody can answer during the run: fo
 | "This decision is just for this change, no ADR needed" | Run the three-condition gate. If it's hard-to-reverse, surprising, and a real trade-off, future changes will trip over it — that's the ADR's job. Decisions that *are* change-specific don't pass the gate; let the gate decide, not your gut. |
 | "We'll lift this into an ADR later" | "Later" rarely arrives. The decision is fresh now; the ADR is 1-3 sentences. Write it inline. |
 | "Explore said minimal, but I'd rather ask the preset question anyway" | Explore already listed the facts. Asking again is the double question the exit was meant to remove. Use it and say so. |
+| "Minimal preset has no design.md, so the UI change goes without a Screen structure section" | The section is what plan, verify and archive check the build against. A UI change writes `design.md` with that section even when the preset would skip it. |
+| "Sibling pages can wait, I'll leave them out" | Deferring is allowed; leaving them out is not. List each sibling page, say aligned now or deferred, and give a deferred one its reason and tracking issue. |
 | "I'll pick minimal to keep this quick" | Minimal is for changes whose files sit in one module with nothing left to decide. If you can't list that, it's standard. Apply will upgrade a wrong guess, at the cost of a second verify. |
 
 ## Red Flags — STOP if you catch yourself:
@@ -87,6 +94,8 @@ When the invocation carries `--unattended`, nobody can answer during the run: fo
 - Writing a Key Decision in `design.md` that meets all three ADR conditions without offering an ADR
 - Thinking "this prerequisite isn't needed for this particular change"
 - Leaving `preset` out of status.yaml, or choosing one without the facts that justify it
+- A UI change without a `## Screen structure` section, or one that links no approved mockup
+- Choosing a layout for a new section, page structure or interaction that no approved UI proposal covers
 
 ## Process Flow
 
@@ -134,7 +143,10 @@ digraph design {
     "Create gherkin\n(new features only)" -> "Self-review gherkin";
     "Self-review gherkin" -> "Includes design?";
     "Includes design?" -> "Invoke brainstorming" [label="yes, only if\nnot yet invoked"];
-    "Includes design?" -> "Commit artifacts" [label="no"];
+    "Includes design?" -> "UI change?" [label="no"];
+    "UI change?" [shape=diamond, style=bold];
+    "UI change?" -> "Commit artifacts" [label="no"];
+    "UI change?" -> "Invoke brainstorming" [label="yes: design.md with\nScreen structure only"];
     "Invoke brainstorming" -> "Create design" [label="for design"];
     "Create design" -> "ADR gate\n(per Key Decision)" [style=bold];
     "ADR gate\n(per Key Decision)" -> "Self-review design";
@@ -159,7 +171,7 @@ digraph design {
    - If `beat/changes/<name>/` doesn't exist: create it (directory + status.yaml + features/.gitkeep)
    - If it exists: use it, read `status.yaml` (schema: `references/status-schema.md`) to find remaining artifacts
 
-   **From an issue (locked decisions):** when the change was dispatched from an issue, or the input names one, read the issue body. The section `## 已定案（不要重新討論）` (or `## Decided (do not reopen)`) lists decisions the human already made: copy them into `design.md` Key Decisions as given, never re-ask or re-argue them, and skip the ADR gate for them (the human can lift one into an ADR later). `## 先不做` is the out-of-scope list. `## User stories` and `## 測試 seam`, when present, are the raw material for gherkin and for the `@e2e` / `@behavior` split. See `references/unattended-mode.md` "Locked decisions". Write `issue: "#<n>"` (the tracker's reference form, the same string a route node's `issue` field carries) into the new change's `status.yaml` (schema: `references/status-schema.md`): later phases find the change by it in unattended mode, and `/beat:archive` writes the PR's `Closes` line from it.
+   **From an issue (locked decisions):** when the change was dispatched from an issue, or the input names one, read the issue body. The section `## 已定案（不要重新討論）` (or `## Decided (do not reopen)`) lists decisions the human already made: copy them into `design.md` Key Decisions as given, never re-ask or re-argue them, and skip the ADR gate for them (the human can lift one into an ADR later). `## 先不做` is the out-of-scope list. `## User stories` and `## 測試 seam`, when present, are the raw material for gherkin and for the `@e2e` / `@behavior` split. `## 畫面` (or `## Screens`) is the approved UI proposal: the source of the `## Screen structure` section below, and of a scenario per state in its state matrix. See `references/unattended-mode.md` "Locked decisions". Write `issue: "#<n>"` (the tracker's reference form, the same string a route node's `issue` field carries) into the new change's `status.yaml` (schema: `references/status-schema.md`): later phases find the change by it in unattended mode, and `/beat:archive` writes the PR's `Closes` line from it.
 
    **From a route node:** when the input names a route node (`<route>/<node-id>`, or `/beat:explore` just handed one off), read `beat/routes/<route>/route.md` and `status.yaml` (schema: `references/route-schema.md`). Write `route: <route>/<node-id>` into the new change's status.yaml, and add `change: <name>` to that node in the route's status.yaml. The route's "Decisions so far" and the `result` files of the node's blockers are context for every artifact below.
 
@@ -178,6 +190,8 @@ digraph design {
    > 5. Custom: Let me choose each one
 
    Write `preset: <full|standard|minimal|technical|custom>` to `status.yaml`. The preset does more than pick artifacts: `minimal` and `technical` run `/beat:plan` with a test-coverage review only and `/beat:verify` with one independent subagent, and `/beat:apply` upgrades them to `standard` if the diff outgrows `config.yaml` `preset_upgrade` thresholds. Say this in one line when a small preset is chosen.
+
+   **UI change:** when the change touches UI (`references/ui-proposal.md` "When it applies", or the issue has a screens section), the change gets a `design.md` even when the preset skips it; under `minimal` or `standard` it may hold only the `## Screen structure` section. Say so in one line, and record `design` as `done` rather than `skipped`.
 
    Mark skipped artifacts as `skipped` in `status.yaml`.
    Tasks are always set to `pending` — task breakdown happens in `/beat:plan`.
@@ -251,7 +265,14 @@ digraph design {
 
      New features that don't modify existing scenarios go directly to `changes/<name>/features/` as before.
    - **Design**:
-     - Sections: `## Approach`, `## Key Decisions`, `## Components`
+     - Sections: `## Approach`, `## Key Decisions`, `## Components`, and `## Screen structure` when the change touches UI
+     - **Screen structure** (UI changes): read `CODING_STANDARDS.md` and any design-system doc for the project's UI rules first. The section holds:
+       1. **Before / after** for each affected page: what is on the page and in what order today, and after this change. Link the reference screenshots and the approved mockup from the UI proposal (`docs/prototypes/…`, named in the issue's screens section). With `UI: existing (…)`, name the rule or page copied instead of a mockup.
+       2. **Sibling pages**: every other page where the same section or interaction appears or will appear, each marked `aligned in this change` or `deferred`. A deferred page gets its reason and a tracking issue (open it with the create recipe in `docs/agents/issue-tracker.md` when the project has one; otherwise name it as follow-up work in the report).
+       3. **UI rules**: the rules from `CODING_STANDARDS.md` (or the design-system doc) this change follows, quoted or linked. When the approved mockup departs from one, say which and why.
+       4. **States**: the state matrix of the approved variant (empty, loading, error, no permission, and the feature's own), each one a gherkin scenario or a line under the feature's `Out of scope`.
+       No approved UI proposal and the trigger holds (a new section, a moved section, a new page structure, a new interaction): stop and ask the user to run the UI proposal in `/beat:explore` (unattended: a brief per `references/unattended-mode.md`; never pick the layout). UI details inside the approved structure are ordinary design choices; unattended, they are `judgement: ui:` lines in `assumed.md`.
+       Commit the UI proposal directory (`docs/prototypes/YYYY-MM-DD-<slug>/`) with the change in step 5 if it is not committed yet.
      - **ADR gate** — for each Key Decision, run the three-condition check from `references/adr-format.md`:
        1. Hard to reverse? (cost of changing your mind is meaningful)
        2. Surprising without context? (future reader will wonder *"why on earth this way?"*)
@@ -273,6 +294,7 @@ digraph design {
    git add docs/adr/<index-file>     # only if the project keeps an ADR index there and this run updated it
    git add GLOSSARY.md           # glossary entries from the four-challenge check
    git add beat/ARCHITECTURE.md      # if the hub suggestion was accepted
+   git add docs/prototypes/YYYY-MM-DD-<slug>/   # the UI proposal, if not yet committed
    git commit
    ```
 

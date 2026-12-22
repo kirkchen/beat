@@ -7,3 +7,6 @@ sensitive:
   situations: not-a-list
   colour: red
 unknown_top: 1
+ui:
+  screenshots: [a, b]
+  colour: red

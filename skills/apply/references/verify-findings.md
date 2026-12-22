@@ -23,7 +23,7 @@ findings:
 |-------|--------|
 | `id` | `F<n>`, stable across runs: a finding that is still open keeps its id; new findings continue the numbering |
 | `severity` | `CRITICAL`, `WARNING`, `SUGGESTION` (same vocabulary as the verify report) |
-| `dimension` | `1A`, `1B`, `1C`, `2`, `3`, `4`, `5A`, `5B`, `5C` |
+| `dimension` | `1A`, `1B`, `1C`, `2`, `3`, `4`, `5A`, `5B`, `5C`, `6` (UI fidelity) |
 | `scenario` | exact scenario name, or empty when the finding is not scenario-bound |
 | `file` | `path:line` where the fix goes, or the file when no line applies |
 | `fix` | one sentence of direction, not a patch |

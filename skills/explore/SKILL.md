@@ -35,6 +35,12 @@ weighed), confirm once, then continue in the thinking stance.
 
 Before ending: you MUST declare one exit from the table in "Ending Exploration", with the
 observable facts that justify it. The user can override the exit; you cannot omit it.
+
+Before declaring `small`, `standard` or `too-big`: you MUST run the UI check in "UI Proposal"
+below and print its `UI:` line. When the work adds or moves a user-visible section, changes a
+page's structure, or introduces a new interaction, a `small` or `standard` exit waits until a
+person has picked a variant (in a `too-big` route the proposal is a node the change nodes are
+blocked by); you never pick one for them.
 </HARD-GATE>
 
 **Prerequisites** (invoke before proceeding)
@@ -59,6 +65,8 @@ Explore is never unattended: it is the one phase where the human spends time. Wh
 | "The user said skip brainstorming, so I'll go straight to answers" | Honour it — after naming what brainstorming would have caught. The thinking stance still applies; only the structured ideation is skipped. |
 | "I already understand what the user wants" | Understanding the question ≠ exploring the problem space. Brainstorming prevents premature convergence. |
 | "The user knows what's next, I don't need to declare an exit" | The next session won't. An exploration that ends without an exit gets re-explored from scratch. Declare it; it's two lines. |
+| "The layout is obvious, one mockup is enough" / "I'll pick the variant, the user is busy" | Obvious to the agent is how sibling pages drift apart. Two or three variants, the person picks, and the pick is written into the proposal. Without the pick there is no ready issue. |
+| "It's only a small button, no UI proposal needed" | The trigger is the list, not the size: a new section, a moved section, a new page structure or a new interaction. A small button that opens a new kind of flow is a new interaction. Copy-only and existing-pattern changes are exempt, and you say which rule or page they copy. |
 | "This is clearly one change, I'll call it standard and move on" | Look at what you can list. One module, no open decisions, no new terms → `small`. Two modules or dependent decisions → `too-big`. The size comes from the list, not the gut. |
 
 ## Red Flags — STOP if you catch yourself:
@@ -69,6 +77,9 @@ Explore is never unattended: it is the one phase where the human spends time. Wh
 - Declaring an exit without listing the files, modules or decisions that justify it
 - Declaring `too-big` or `blocked` without creating the route or node that records it
 - Estimating scenario counts instead of naming what you can see
+- Declaring `small`, `standard` or `too-big` without the `UI:` line
+- Writing `Approved:` with a variant the person did not name
+- Drawing mockups from generic styles instead of the project's tokens and component classes
 
 ---
 
@@ -152,6 +163,25 @@ If the user mentions a change or one is relevant:
 
 ---
 
+## UI Proposal
+
+Once the shape of the work has settled, and before declaring the exit, check it against the trigger in `references/ui-proposal.md` "When it applies": a user-visible section added or moved, a page added or restructured, or an interaction the product does not have yet. Then print one of these lines; it goes directly above the `Exit:` line:
+
+```
+UI: none                                   ← nothing a user sees changes
+UI: existing (<rule or page it copies>)    ← copy only, or an existing pattern; name a CODING_STANDARDS.md / design-system section or an existing page's source file that to-issue can open
+UI: <route>/<node-id> (approved: <id>)     ← a UI proposal, picked
+UI: <route>/<node-id> (pending)            ← a UI proposal, not yet picked
+```
+
+When the trigger holds, build the proposal as `references/ui-proposal.md` describes: a `type: prototype` node (in the active route, or a one-node route when there is none, the same as a `blocked` exit) whose `result` is `docs/prototypes/YYYY-MM-DD-<slug>/README.md`, with the reference inventory, two or three variants built from the project's own tokens and component classes (`config.yaml` `ui.design_system`, or `prototype.surface` when that is `storybook`), a screenshot of each, and the state matrix. Static mockups and their screenshots are artifacts for a person to look at, not application code; they are the one thing explore builds without being asked.
+
+Then show the variants and stop for the person to pick. When they pick, write `Approved: <id> — <who>, YYYY-MM-DD` (and any adjustment they asked for) at the top of the README, and the exit is the one the rest of the facts support. When they cannot pick now, a `small` or `standard` exit becomes `blocked` on that node; a `too-big` exit stays `too-big` with the change nodes that need the screen `blocked_by` the node. Either way the `UI:` line says `pending`, and whoever picks runs `/beat:explore` again. Never write a variant they did not name.
+
+The proposal's files are not committed by explore. `/beat:to-issue` commits them with the issue; on the `/beat:design` path they go into the change's first commit.
+
+---
+
 ## Ending Exploration
 
 Exploration ends when the user is done or the shape is clear. Before ending, **declare one exit** — state it, give the facts that justify it, and apply the default unless the user objects. Do not ask a question; brainstorming already classified the work, and the exit is that classification carried into Beat. Only ask when the facts below point two ways.
@@ -185,7 +215,9 @@ Then print exactly one line immediately above the handoff block, always in this 
 Exit: <small|standard|too-big|blocked|drop> (preset <minimal|technical|standard|full>)
 ```
 
-`small` always names its preset (`minimal` or `technical`, as declared). `standard` names one only when the exploration agreed on it (`Exit: standard (preset full)`); otherwise the line is `Exit: standard` and design asks for the preset as its row says. The other exits never carry one (`Exit: too-big`). `/beat:to-issue` reads the exit and preset from this line.
+For `small`, `standard` and `too-big`, the `UI:` line from "UI Proposal" sits directly above it. `drop` and `blocked` carry it only when a UI proposal exists.
+
+`small` always names its preset (`minimal` or `technical`, as declared). `standard` names one only when the exploration agreed on it (`Exit: standard (preset full)`); otherwise the line is `Exit: standard` and design asks for the preset as its row says. The other exits never carry one (`Exit: too-big`). `/beat:to-issue` reads the exit and preset from this line, and the UI proposal from the `UI:` line above it.
 
 End with the handoff block from `references/handoff-report.md`, `next` being the command above. Exploration may also just stop ("continue later") — still declare the exit and print the `Exit:` line so the thread can be picked up.
 
@@ -197,8 +229,9 @@ End with the handoff block from `references/handoff-report.md`, `next` being the
 - **Don't fake understanding** -- If something is unclear, dig deeper
 - **Don't rush** -- Exploration is thinking time, not task time
 - **Don't force structure** -- Let patterns emerge naturally; the exit is declared at the end, not imposed at the start
-- **Don't auto-capture** -- Offer to save insights, don't just do it
+- **Don't auto-capture** -- Offer to save insights, don't just do it (the one exception is a UI proposal, which the UI check requires)
 - **Do declare an exit** -- With the facts that justify it; the user can override
+- **Do show new screens before they are built** -- Two or three variants, picked by a person, before any issue or design
 - **Do visualize** -- A good diagram is worth many paragraphs
 - **Do explore the codebase** -- Ground discussions in reality
 - **Do question assumptions** -- Including the user's and your own

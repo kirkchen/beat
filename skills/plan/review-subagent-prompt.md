@@ -43,6 +43,10 @@ When the dispatcher assigns one of these standard roles, use the corresponding c
 - Do tasks cover all user-facing scenarios from the gherkin features?
 - Are error messages and edge cases from proposal.md reflected in tasks?
 - Is there a task for manual UX verification or screenshot comparison?
+- Sibling pages: does every page that design.md `## Screen structure` marks `aligned in this change` have a task, and does every `deferred` one have a reason and a tracking issue?
+- Do the tasks build what the approved mockup shows, using the components and rules the section cites (the project's UI rules in `CODING_STANDARDS.md` or its design-system doc), and does nothing in them depart from how common products handle the same interaction without the section saying why?
+- Does every state in the section's state matrix (empty, loading, error, no permission, and the feature's own) have a task?
+- Is there a task that produces screenshots of the built screens, one per state, and stores them where `ui.screenshots` in `beat/config.yaml` says (default `beat/changes/<name>/screenshots/`)? Missing → CRITICAL: verify has nothing to compare with the approved mockup.
 
 **Security**:
 - Do tasks handling user input include validation steps?
