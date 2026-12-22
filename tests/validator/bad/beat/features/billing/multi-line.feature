@@ -11,3 +11,9 @@ Feature: Several reference lines
   # @covered-by: tests/test_billing.py::test_clamp_february
   Scenario: Only the last line is valid
     Given several reference lines
+
+  # @covered-by: tests/test_billing.py::test_clamp_february
+  @behavior
+  # @covered-by: tests/test_billing.py
+  Scenario: Only the first line is misplaced
+    Given a reference line above the tag
