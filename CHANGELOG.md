@@ -33,6 +33,8 @@ All notable changes to Beat are documented in this file. The format follows
 - `lint-features.mjs` accepts `path::name` and `path::Class::name` in
   `@covered-by`: the file checks use the path, and a test name that does
   not appear in the file is an error.
+- `lint-features.mjs` checks every `# @covered-by:` line of a scenario, not
+  only the last.
 
 ### Changed (breaking for callers that automate the pipeline)
 
