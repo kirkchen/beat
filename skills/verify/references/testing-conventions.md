@@ -29,6 +29,8 @@ Scenario: Monthly billing adjusts for short months
 Scenario: User logs in with valid credentials
 ```
 
+Accepted forms: `path`, `path::name`, `path::Class::name`. For several tests, separate them with commas or repeat the `# @covered-by:` line. The path is relative to the project root; `name` is the test function name as written in that file, without pytest's `[param]` suffix.
+
 ### In test files
 
 Use the project language's comment syntax:

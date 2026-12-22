@@ -30,7 +30,7 @@ Checks `status.yaml` (schema, phase vs. artifacts, route link, verify.md cross-c
 
 ## lint-features.mjs
 
-Checks feature files against `references/feature-writing.md` and `references/testing-conventions.md`: `@covered-by` targets exist and carry a matching `@scenario:` annotation, exactly one layer tag per scenario, user story present, known tags, no single-scenario sections, no `TBD`/`TODO`, README index in sync, and (warning only) implementation details leaking into `@behavior` steps.
+Checks feature files against `references/feature-writing.md` and `references/testing-conventions.md`: `@covered-by` targets exist (the file, and the test name when written `path::name`) and carry a matching `@scenario:` annotation, exactly one layer tag per scenario, user story present, known tags, no single-scenario sections, no `TBD`/`TODO`, README index in sync, and (warning only) implementation details leaking into `@behavior` steps.
 
 | Call | When |
 |------|------|
